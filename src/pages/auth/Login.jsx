@@ -16,9 +16,28 @@ const Login = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
+        const html = document.documentElement;
+        const previousTheme = html.getAttribute('data-bs-theme');
+        const hadDarkClass = html.classList.contains('dark');
+
+        // Force light theme on the login page
+        html.setAttribute('data-bs-theme', 'light');
+        html.classList.remove('dark');
+        html.classList.add('light');
         document.body.classList.add('account-page', 'bg-white');
         setMounted(true);
+
         return () => {
+            // Restore whatever theme was active before entering login
+            if (previousTheme) {
+                html.setAttribute('data-bs-theme', previousTheme);
+            } else {
+                html.removeAttribute('data-bs-theme');
+            }
+            if (hadDarkClass) {
+                html.classList.add('dark');
+                html.classList.remove('light');
+            }
             document.body.classList.remove('account-page', 'bg-white');
         };
     }, []);

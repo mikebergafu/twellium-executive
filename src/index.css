@@ -47,6 +47,19 @@
   --teal-transparent: rgba(13, 148, 136, 0.1);
 }
 
+[data-bs-theme="dark"] {
+  --corporate-bg: #0f172a;
+  --corporate-surface: #1e293b;
+  --corporate-border: #334155;
+  --corporate-muted: #94a3b8;
+  --corporate-heading: #f1f5f9;
+  --corporate-body: #cbd5e1;
+  --heading-color: #f1f5f9;
+  --body-color: #cbd5e1;
+  --border-color: #334155;
+  --muted-color: #64748b;
+}
+
 body {
   margin: 0;
   font-family: 'Inter', 'Golos Text', system-ui, -apple-system, sans-serif;
@@ -960,6 +973,50 @@ h6 { font-size: 0.875rem; }
 
 [data-bs-theme="dark"] .modal-footer {
   background: #1e293b;
+}
+
+[data-bs-theme="dark"] body {
+  background-color: var(--corporate-bg);
+  color: var(--corporate-body);
+}
+
+[data-bs-theme="dark"] h1,
+[data-bs-theme="dark"] h2,
+[data-bs-theme="dark"] h3,
+[data-bs-theme="dark"] h4,
+[data-bs-theme="dark"] h5,
+[data-bs-theme="dark"] h6 {
+  color: var(--corporate-heading);
+}
+
+[data-bs-theme="dark"] .card-header {
+  color: var(--corporate-heading);
+}
+
+[data-bs-theme="dark"] .table thead th {
+  color: var(--corporate-heading);
+}
+
+[data-bs-theme="dark"] .table tbody td {
+  color: var(--corporate-body);
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+  color: var(--corporate-body);
+}
+
+[data-bs-theme="dark"] .skeleton {
+  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background-size: 200% 100%;
+}
+
+[data-bs-theme="dark"] .modal-header {
+  border-color: #334155;
+}
+
+[data-bs-theme="dark"] .progress {
+  background: #334155;
 }
 
 /* Enhanced Dashboard Animations */

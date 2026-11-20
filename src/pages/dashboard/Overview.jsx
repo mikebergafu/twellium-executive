@@ -4,6 +4,7 @@ import { productionApi } from '../../api/production';
 import { useApiWithFilters } from '../../utils/useApiWithFilters';
 import { SkeletonGauges } from '../../components/ui/Skeletons';
 import YesterdayTodayComparison from '../../components/charts/YesterdayTodayComparison';
+import { useTheme } from '../../context/ThemeContext';
 
 /* ── helpers ─────────────────────────────────────── */
 const clamp = (v) => Math.min(100, Math.max(0, v));
@@ -84,6 +85,8 @@ const SpeedGauge = ({ value, color, size = 80 }) => {
 
 /* ── OEE Gauge (from twellium-admin) ─────────────── */
 const OeeGauge = ({ value, label, calculation, rawValues, yesterdayValue }) => {
+    const { theme } = useTheme();
+    const isDark = theme === 'dark';
     const pct = clamp(value);
     const size = 200, cx = size / 2, cy = size / 2 + 20, r = 65;
     const startA = (Math.PI * 4) / 5, endA = Math.PI / 5, range = startA - endA;
@@ -130,7 +133,7 @@ const OeeGauge = ({ value, label, calculation, rawValues, yesterdayValue }) => {
                 </div>
             )}
             {yesterdayValue != null && (
-                <div className="mt-1 text-center px-2 py-1 rounded-2" style={{ background: '#f1f5f9', fontSize: '0.72rem' }}>
+                <div className="mt-1 text-center px-2 py-1 rounded-2" style={{ background: isDark ? '#1e293b' : '#f1f5f9', fontSize: '0.72rem' }}>
                     <span style={{ color: '#64748b' }}>Yesterday: </span>
                     <span style={{ fontWeight: 700, color: yesterdayValue >= 85 ? '#16a34a' : yesterdayValue >= 60 ? '#d97706' : '#dc2626' }}>{yesterdayValue}%</span>
                     {(() => { const diff = pct - yesterdayValue; if (diff === 0) return null; const up = diff > 0; return <span style={{ marginLeft: 4, fontSize: '0.65rem', fontWeight: 600, color: up ? '#16a34a' : '#dc2626' }}><i className={`ti ${up ? 'ti-arrow-up' : 'ti-arrow-down'}`}></i>{Math.abs(diff).toFixed(2)}%</span>; })()}
@@ -146,6 +149,8 @@ const normPet = (name) => { const num = name?.match(/(\d+)/)?.[0]; return num ? 
 const sortPetByNumber = (a, b) => parseInt(a?.match(/(\d+)/)?.[0] || '999') - parseInt(b?.match(/(\d+)/)?.[0] || '999');
 
 const Overview = () => {
+    const { theme } = useTheme();
+    const isDark = theme === 'dark';
     const { getParams, filters } = useApiWithFilters();
     const [selectedPet] = useState('');
 
@@ -691,14 +696,14 @@ const Overview = () => {
 
         rawPets.forEach(pet => {
             if (!pet.pet_name?.toLowerCase().includes('can')) {
-                lineMap[pet.pet_name] = { name: pet.pet_name, reports: 0, oee: 0, availability: 0, quality: 0, performance: 0, production: 0, downtime: 0, plannedDowntime: 0, mechDowntime: 0, stoppageCount: 0, status: 'Stopped', lastUpdated: null };
+                lineMap[pet.pet_name] = { name: pet.pet_name, reports: 0, oee: 0, availability: 0, quality: 0, performance: 0, production: 0, downtime: 0, plannedDowntime: 0, mechDowntime: 0, stoppageCount: 0, status: 'Stopped', productName: null, lastUpdated: null };
             }
         });
 
         shiftPetData.forEach(p => {
             const name = p.pet_name;
             if (!name) return;
-            if (!lineMap[name]) lineMap[name] = { name, reports: 0, oee: 0, availability: 0, quality: 0, performance: 0, production: 0, downtime: 0, plannedDowntime: 0, mechDowntime: 0, stoppageCount: 0, status: 'Stopped', lastUpdated: null };
+            if (!lineMap[name]) lineMap[name] = { name, reports: 0, oee: 0, availability: 0, quality: 0, performance: 0, production: 0, downtime: 0, plannedDowntime: 0, mechDowntime: 0, stoppageCount: 0, status: 'Stopped', productName: null, lastUpdated: null };
             const l = lineMap[name];
             const availability = parseFloat(p.availability) || 0;
             const performance = parseFloat(p.performance) || 0;
@@ -717,6 +722,7 @@ const Overview = () => {
             l.stoppageCount = p.total_stoppage_reports_submitted || 0;
             l.reports = p.total_production_reports_submitted || 0;
             l.status = p.status || 'Stopped';
+            l.productName = p.product_name || null;
             l.lastUpdated = p.last_log_time || null;
         });
 
@@ -732,6 +738,7 @@ const Overview = () => {
             downtime: l.downtime,
             stoppageCount: l.stoppageCount,
             status: l.status,
+            productName: l.productName,
             lastUpdated: l.lastUpdated,
         })).sort((a, b) => sortPetByNumber(a.name, b.name));
     }, [rawPets, shiftPetData]);
@@ -829,15 +836,15 @@ const Overview = () => {
                             const waterPct = (p.water / maxWater) * 100;
                             return (
                                 <div key={p.name} style={{ flexShrink: 0, minWidth: 160 }}>
-                                    <div className="rounded-3 p-2 h-100" style={{ background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                                    <div className="rounded-3 p-2 h-100" style={{ background: isDark ? '#1e293b' : '#f8fafc', border: '1px solid #e2e8f0' }}>
                                         <div className="d-flex align-items-center justify-content-between mb-2">
-                                            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: '#1e293b' }}>{p.name}</div>
-                                            <span className="badge bg-light text-dark" style={{ fontSize: '0.62rem' }}>{Math.round(p.runMins)} min</span>
+                                            <div style={{ fontSize: '0.78rem', fontWeight: 800, color: isDark ? '#f1f5f9' : '#1e293b' }}>{p.name}</div>
+                                            <span className={`badge ${isDark ? 'bg-secondary text-white' : 'bg-light text-dark'}`} style={{ fontSize: '0.62rem' }}>{Math.round(p.runMins)} min</span>
                                         </div>
                                         <div className="mb-2">
                                             <div className="d-flex justify-content-between align-items-center" style={{ fontSize: '0.68rem' }}>
                                                 <span style={{ color: '#64748b' }}><i className="ti ti-bolt me-1" style={{ color: '#eab308' }}></i>Electricity</span>
-                                                <span style={{ fontWeight: 700, color: '#0f172a' }}>{Math.round(p.electricity).toLocaleString()} kWh</span>
+                                                <span style={{ fontWeight: 700, color: isDark ? '#f1f5f9' : '#0f172a' }}>{Math.round(p.electricity).toLocaleString()} kWh</span>
                                             </div>
                                             <div style={{ height: 6, background: '#fde68a55', borderRadius: 999, overflow: 'hidden' }}>
                                                 <div style={{ width: `${Math.min(100, elecPct)}%`, height: '100%', background: '#eab308' }} />
@@ -846,7 +853,7 @@ const Overview = () => {
                                         <div className="mb-1">
                                             <div className="d-flex justify-content-between align-items-center" style={{ fontSize: '0.68rem' }}>
                                                 <span style={{ color: '#64748b' }}><i className="ti ti-droplet me-1" style={{ color: '#06b6d4' }}></i>Water</span>
-                                                <span style={{ fontWeight: 700, color: '#0f172a' }}>{Math.round(p.water).toLocaleString()} L</span>
+                                                <span style={{ fontWeight: 700, color: isDark ? '#f1f5f9' : '#0f172a' }}>{Math.round(p.water).toLocaleString()} L</span>
                                             </div>
                                             <div style={{ height: 6, background: '#bae6fd55', borderRadius: 999, overflow: 'hidden' }}>
                                                 <div style={{ width: `${Math.min(100, waterPct)}%`, height: '100%', background: '#06b6d4' }} />
@@ -928,15 +935,15 @@ const Overview = () => {
                     <div className="row g-2 mt-1">
                         {chartData.map(p => (
                             <div key={p.name} className="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
-                                <div className="rounded-3 p-2 h-100" style={{ border: `1px solid ${p.consumption > 0 ? `${color}55` : '#e2e8f0'}`, background: p.consumption > 0 ? '#f8fafc' : '#f8fafc88' }}>
+                                <div className="rounded-3 p-2 h-100" style={{ border: `1px solid ${p.consumption > 0 ? `${color}55` : '#e2e8f0'}`, background: p.consumption > 0 ? (isDark ? '#1e293b' : '#f8fafc') : (isDark ? '#1e293b88' : '#f8fafc88') }}>
                                     <div className="d-flex align-items-center justify-content-between mb-1">
-                                        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#1e293b' }}>{p.name}</span>
-                                        <span className={`badge ${p.yield > 0 ? '' : 'bg-light text-muted'}`} style={p.yield > 0 ? { background: `${color}22`, color } : { fontSize: '0.62rem' }}>{p.yield}%</span>
+                                        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: isDark ? '#f1f5f9' : '#1e293b' }}>{p.name}</span>
+                                        <span className={`badge ${p.yield > 0 ? '' : isDark ? 'bg-secondary text-white' : 'bg-light text-muted'}`} style={p.yield > 0 ? { background: `${color}22`, color } : { fontSize: '0.62rem' }}>{p.yield}%</span>
                                     </div>
-                                    <div style={{ fontSize: '0.95rem', fontWeight: 800, color: p.consumption > 0 ? '#0f172a' : '#94a3b8', lineHeight: 1.1 }}>
+                                    <div style={{ fontSize: '0.95rem', fontWeight: 800, color: p.consumption > 0 ? (isDark ? '#f1f5f9' : '#0f172a') : '#94a3b8', lineHeight: 1.1 }}>
                                         {p.consumption.toFixed(2)} <span style={{ fontSize: '0.7rem', fontWeight: 700 }}>{unit}</span>
                                     </div>
-                                    <div style={{ fontSize: '0.62rem', color: '#64748b', marginTop: 2 }}>Share: {p.share}%</div>
+                                    <div style={{ fontSize: '0.62rem', color: isDark ? '#94a3b8' : '#64748b', marginTop: 2 }}>Share: {p.share}%</div>
                                     <div style={{ height: 4, borderRadius: 999, background: barBg, overflow: 'hidden', marginTop: 6 }}>
                                         <div style={{ width: `${Math.min(100, (p.consumption / maxConsumption) * 100)}%`, height: '100%', background: color }} />
                                     </div>
@@ -966,11 +973,11 @@ const Overview = () => {
                 <div className="d-flex flex-wrap align-items-center gap-2">
                     {isLoading && <span className="spinner-border spinner-border-sm text-primary" />}
                     {currentShiftInfo?.lastUpdated && (
-                        <span className="px-2 py-1 rounded-pill" style={{ fontSize: '0.75rem', background: '#fff', color: '#475569' }}>
+                        <span className="px-2 py-1 rounded-pill" style={{ fontSize: '0.75rem', background: isDark ? '#1e293b' : '#fff', color: isDark ? '#94a3b8' : '#475569' }}>
                             <i className="ti ti-clock me-1"></i>{currentShiftInfo.lastUpdated}
                         </span>
                     )}
-                    <div className="d-flex align-items-center gap-1 px-2 py-1 rounded-3 shadow-sm" style={{ background: '#fff', border: '1px solid #e2e8f0' }}>
+                    <div className="d-flex align-items-center gap-1 px-2 py-1 rounded-3 shadow-sm" style={{ background: isDark ? '#1e293b' : '#fff', border: isDark ? '1px solid #334155' : '1px solid #e2e8f0' }}>
                         <i className="ti ti-calendar" style={{ color: '#64748b', fontSize: '0.9rem' }}></i>
                         <input
                             type="date"
@@ -1069,7 +1076,7 @@ const Overview = () => {
             <YesterdayTodayComparison />
 
             {/* ── OEE Metrics ─────────── */}
-            <div className="rounded-3 px-2 py-1 mb-2" style={{ background: '#fff', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
+            <div className="rounded-3 px-2 py-1 mb-2" style={{ background: isDark ? '#1e293b' : '#fff', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
             {/* ── Shift Label ─────────────────────── */}
             <div className="d-flex align-items-center justify-content-between mb-1 flex-wrap gap-1">
                 <div className="d-flex align-items-center gap-2 flex-wrap">
@@ -1078,10 +1085,10 @@ const Overview = () => {
                         <span className="badge bg-primary" style={{ fontSize: '0.75rem' }}>{currentShiftInfo.name}</span>
                     )}
                     {currentShiftInfo?.lastUpdated && (
-                        <span style={{ fontSize: '0.8rem', color: '#64748b' }}>| Last Updated: {currentShiftInfo.lastUpdated}</span>
+                        <span style={{ fontSize: '0.8rem', color: isDark ? '#94a3b8' : '#64748b' }}>| Last Updated: {currentShiftInfo.lastUpdated}</span>
                     )}
                     {currentShiftInfo?.start_time && currentShiftInfo?.end_time && (
-                        <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                        <span style={{ fontSize: '0.8rem', color: isDark ? '#94a3b8' : '#64748b' }}>
                             | Shift: {shiftDateLabel} {currentShiftInfo.start_time.slice(0,5)} - {currentShiftInfo.end_time.slice(0,5)}
                         </span>
                     )}
@@ -1093,7 +1100,7 @@ const Overview = () => {
                         value={shiftFilterDate}
                         onChange={(e) => setShiftFilterDate(e.target.value)}
                         max={new Date().toISOString().split('T')[0]}
-                        style={{ width: '150px', background: '#f8fafc' }}
+                        style={{ width: '150px', background: isDark ? '#1e293b' : '#f8fafc' }}
                     />
                     <div className="btn-group btn-group-sm">
                         {shifts.sort((a, b) => a.name === 'DAY' ? -1 : b.name === 'DAY' ? 1 : 0).map(shift => (
@@ -1121,8 +1128,8 @@ const Overview = () => {
                                 onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.04)'; }}>
                                 <SpeedGauge value={eff} color={borderColor} size={140} />
                                 <div style={{ fontWeight: 800, fontSize: '0.85rem', background: '#22c55e', color: '#000', borderRadius: 6, padding: '2px 8px', marginBottom: 4, letterSpacing: '0.02em' }}>{line.name}</div>
-                                <span className="px-2 py-0 rounded-pill d-inline-block mb-1" style={{ fontSize: '0.65rem', fontWeight: 700, background: isRunning ? '#22c55e' : '#dc2626', color: isRunning ? '#000' : '#fff' }}>
-                                    {isRunning ? 'Running' : 'Stopped'}
+                                <span className="px-2 py-0 rounded-pill d-inline-block mb-1" style={{ fontSize: '0.75rem', fontWeight: 800, background: '#ffffff', color: '#000' }}>
+                                    {line.productName || (isRunning ? 'Running' : 'Stopped')}
                                 </span>
                                 <div style={{ fontSize: '0.72rem', color: '#fff', fontWeight: 700 }}><i className="ti ti-bottle me-1"></i>{formatN(Math.round(line.production))}</div>
                                 <div style={{ fontSize: '0.7rem', color: '#fff', fontWeight: 700 }}><i className="ti ti-clock-pause me-1"></i>{formatN(Math.round(line.downtime))}m</div>
@@ -1139,7 +1146,7 @@ const Overview = () => {
             {/* ── OEE Gauges ─────────────────────── */}
             <div className="card mb-2">
                 <div className="card-header d-flex align-items-center justify-content-between flex-wrap gap-1 py-1">
-                    <h6 className="mb-0" style={{ color: '#0f172a', fontWeight: 700 }}>
+                    <h6 className="mb-0" style={{ color: isDark ? '#f1f5f9' : '#0f172a', fontWeight: 700 }}>
                         Overall Equipment Effectiveness (Efficiency)
                         <span className="badge ms-2 fs-11" style={{ background: '#22c55e', color: '#000', fontWeight: 700 }}>
                             <i className="ti ti-calendar me-1"></i>Yesterday
@@ -1201,9 +1208,9 @@ const Overview = () => {
                         </div>
                     </div>
                 )}
-                <div className="d-flex align-items-center gap-2 px-2 py-1 rounded-3 shadow-sm" style={{ background: '#fff', border: '1px solid #e2e8f0' }}>
+                <div className="d-flex align-items-center gap-2 px-2 py-1 rounded-3 shadow-sm" style={{ background: isDark ? '#1e293b' : '#fff', border: isDark ? '1px solid #334155' : '1px solid #e2e8f0' }}>
                     <i className="ti ti-slideshow" style={{ color: '#64748b', fontSize: '0.9rem' }}></i>
-                    <span style={{ fontSize: '0.78rem', color: '#475569', fontWeight: 600 }}>Slider</span>
+                    <span style={{ fontSize: '0.78rem', color: isDark ? '#94a3b8' : '#475569', fontWeight: 600 }}>Slider</span>
                     <div className="form-check form-switch mb-0 ms-1">
                         <input className="form-check-input" type="checkbox" checked={sliderMode} onChange={e => { setSliderMode(e.target.checked); setSliderIndex(0); localStorage.setItem('sliderMode', e.target.checked); }} style={{ cursor: 'pointer' }} />
                     </div>
@@ -1218,7 +1225,7 @@ const Overview = () => {
                         .slide-panel { animation: slideIn 0.4s ease; }
                     `}</style>
                     {/* Progress bar */}
-                    <div style={{ height: 3, background: '#e2e8f0', borderRadius: 2, marginBottom: 8, overflow: 'hidden' }}>
+                    <div style={{ height: 3, background: isDark ? '#334155' : '#e2e8f0', borderRadius: 2, marginBottom: 8, overflow: 'hidden' }}>
                         <div key={sliderIndex} style={{ height: '100%', background: '#1d4ed8', borderRadius: 2, animation: `slideProgress ${sliderSeconds}s linear forwards` }} />
                         <style>{`@keyframes slideProgress { from { width: 0% } to { width: 100% } }`}</style>
                     </div>
@@ -1235,8 +1242,8 @@ const Overview = () => {
                                                 const color = dtPct>20?'#dc2626':dtPct>10?'#d97706':'#16a34a';
                                                 return (
                                                     <div key={p.name} style={{flex:1}}>
-                                                        <div className="rounded-3 p-2 h-100" style={{background:'#f8fafc',border:`1px solid ${color}40`,borderLeft:`4px solid ${color}`}}>
-                                                            <div className="fw-bold mb-2" style={{fontSize:'0.8rem',color:'#1e293b'}}>{p.name}</div>
+                                                        <div className="rounded-3 p-2 h-100" style={{background: isDark ? '#1e293b' : '#f8fafc',border:`1px solid ${color}40`,borderLeft:`4px solid ${color}`}}>
+                                                            <div className="fw-bold mb-2" style={{fontSize:'0.8rem',color: isDark ? '#f1f5f9' : '#1e293b'}}>{p.name}</div>
                                                             {[
                                                                 {label:'Hours',value:`${p.total.toFixed(1)}h`,icon:'ti-clock',color:'#64748b'},
                                                                 {label:'Run Time',value:`${Math.round(p.runTime)} min`,icon:'ti-player-play',color:'#16a34a'},
@@ -1246,7 +1253,7 @@ const Overview = () => {
                                                             ].map(s => (
                                                                 <div key={s.label} className="d-flex align-items-center gap-1 mb-1">
                                                                     <i className={`ti ${s.icon}`} style={{color:s.color,fontSize:'0.85rem',width:16}}></i>
-                                                                    <span style={{fontSize:'0.7rem',color:'#64748b',flex:1}}>{s.label}</span>
+                                                                    <span style={{fontSize:'0.7rem',color:isDark?'#94a3b8':'#64748b',flex:1}}>{s.label}</span>
                                                                     <span style={{fontSize:'0.75rem',fontWeight:700,color:s.color}}>{s.value}</span>
                                                                 </div>
                                                             ))}
@@ -1272,8 +1279,8 @@ const Overview = () => {
                                         <div className="d-flex flex-column gap-2">
                                             {downtimeCategories.map(cat => { const pct=((cat.value/total)*100).toFixed(1); return (
                                                 <div key={cat.name}>
-                                                    <div className="d-flex justify-content-between mb-1"><span style={{fontSize:'0.8rem',fontWeight:600,color:'#334155'}}>{cat.name}</span><span style={{fontSize:'0.8rem',fontWeight:700,color:cat.color}}>{cat.value} min <span style={{color:'#94a3b8',fontWeight:500}}>({pct}%)</span></span></div>
-                                                    <div style={{height:14,background:'#f1f5f9',borderRadius:6,overflow:'hidden'}}><div style={{width:`${(cat.value/max)*100}%`,height:'100%',background:cat.color,borderRadius:6}} /></div>
+                                                    <div className="d-flex justify-content-between mb-1"><span style={{fontSize:'0.8rem',fontWeight:600,color:isDark?'#f1f5f9':'#334155'}}>{cat.name}</span><span style={{fontSize:'0.8rem',fontWeight:700,color:cat.color}}>{cat.value} min <span style={{color:'#94a3b8',fontWeight:500}}>({pct}%)</span></span></div>
+                                                    <div style={{height:14,background:isDark?'#334155':'#f1f5f9',borderRadius:6,overflow:'hidden'}}><div style={{width:`${(cat.value/max)*100}%`,height:'100%',background:cat.color,borderRadius:6}} /></div>
                                                 </div>
                                             ); })}
                                         </div>
@@ -1295,8 +1302,8 @@ const Overview = () => {
                                             <div className="d-flex flex-column gap-2">
                                                 {allSubs.map(sub => (
                                                     <div key={sub.name+sub.catName}>
-                                                        <div className="d-flex justify-content-between mb-1"><span style={{fontSize:'0.78rem',fontWeight:600,color:'#334155'}}>{sub.name}</span><span style={{fontSize:'0.78rem',fontWeight:700,color:sub.catColor}}>{sub.value} min <span style={{fontSize:'0.7rem',color:'#94a3b8',fontWeight:400}}>({sub.catName})</span></span></div>
-                                                        <div style={{height:10,background:'#f1f5f9',borderRadius:4,overflow:'hidden'}}><div style={{width:`${(sub.value/subMax)*100}%`,height:'100%',background:sub.catColor,opacity:0.7,borderRadius:4}} /></div>
+                                                        <div className="d-flex justify-content-between mb-1"><span style={{fontSize:'0.78rem',fontWeight:600,color:isDark?'#f1f5f9':'#334155'}}>{sub.name}</span><span style={{fontSize:'0.78rem',fontWeight:700,color:sub.catColor}}>{sub.value} min <span style={{fontSize:'0.7rem',color:'#94a3b8',fontWeight:400}}>({sub.catName})</span></span></div>
+                                                        <div style={{height:10,background:isDark?'#334155':'#f1f5f9',borderRadius:4,overflow:'hidden'}}><div style={{width:`${(sub.value/subMax)*100}%`,height:'100%',background:sub.catColor,opacity:0.7,borderRadius:4}} /></div>
                                                     </div>
                                                 ))}
                                             </div>
@@ -1339,7 +1346,7 @@ const Overview = () => {
                                         <div className="table-responsive">
                                             <table className="table table-sm table-bordered mb-0" style={{ fontSize: '0.68rem', lineHeight: 1.2 }}>
                                                 <thead>
-                                                    <tr style={{ background: '#f8fafc' }}>
+                                                    <tr style={{ background: isDark ? '#1e293b' : '#f8fafc' }}>
                                                         <th style={{ padding: '3px 6px', fontWeight: 700, whiteSpace: 'nowrap' }}>Material</th>
                                                         {allPets.map(pet => <th key={pet} className="text-center" style={{ padding: '3px 4px', fontWeight: 700, whiteSpace: 'nowrap' }}>{pet}</th>)}
                                                         <th className="text-center" style={{ padding: '3px 4px', fontWeight: 700 }}>Total</th>
@@ -1363,14 +1370,14 @@ const Overview = () => {
                                                                     return (
                                                                         <td key={pet} className="text-center" style={{ padding: '3px 4px', whiteSpace: 'nowrap' }}>
                                                                             <span style={{ fontWeight: 800, color: yieldColor(pYield) }}>{pYield.toFixed(1)}%</span>
-                                                                            <br /><span style={{ color: '#64748b' }}>{v.used.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                                                                            <br /><span style={{ color: isDark ? '#94a3b8' : '#64748b' }}>{v.used.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                                                                             {v.losses > 0 && <span style={{ color: '#dc2626' }}> / -{v.losses.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>}
                                                                         </td>
                                                                     );
                                                                 })}
-                                                                <td className="text-center" style={{ padding: '3px 4px', background: '#f8fafc' }}>
+                                                                <td className="text-center" style={{ padding: '3px 4px', background: isDark ? '#1e293b' : '#f8fafc' }}>
                                                                     <span className="px-1 rounded-pill" style={{ fontWeight: 800, fontSize: '0.7rem', color: '#fff', background: yieldColor(totalYield) }}>{totalYield.toFixed(1)}%</span>
-                                                                    <br /><span style={{ color: '#64748b' }}>{totalUsed.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                                                                    <br /><span style={{ color: isDark ? '#94a3b8' : '#64748b' }}>{totalUsed.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                                                                 </td>
                                                             </tr>
                                                         );
@@ -1477,8 +1484,8 @@ const Overview = () => {
                                     const color = dtPct>20?'#dc2626':dtPct>10?'#d97706':'#16a34a';
                                     return (
                                         <div key={p.name} style={{flex:1}}>
-                                            <div className="rounded-3 p-2 h-100" style={{ background: '#f8fafc', border: `1px solid ${color}40`, borderLeft: `4px solid ${color}` }}>
-                                                <div className="fw-bold mb-2" style={{ fontSize: '0.8rem', color: '#1e293b' }}>{p.name}</div>
+                                            <div className="rounded-3 p-2 h-100" style={{ background: isDark ? '#1e293b' : '#f8fafc', border: `1px solid ${color}40`, borderLeft: `4px solid ${color}` }}>
+                                                <div className="fw-bold mb-2" style={{ fontSize: '0.8rem', color: isDark ? '#f1f5f9' : '#1e293b' }}>{p.name}</div>
                                                 {[
                                                     {label:'Hours',value:`${p.total.toFixed(1)}h`,icon:'ti-clock',color:'#64748b'},
                                                     {label:'Run Time',value:`${Math.round(p.runTime)} min`,icon:'ti-player-play',color:'#16a34a'},
@@ -1488,7 +1495,7 @@ const Overview = () => {
                                                 ].map(s => (
                                                     <div key={s.label} className="d-flex align-items-center gap-1 mb-1">
                                                         <i className={`ti ${s.icon}`} style={{ color: s.color, fontSize: '0.85rem', width: 16 }}></i>
-                                                        <span style={{ fontSize: '0.7rem', color: '#64748b', flex: 1 }}>{s.label}</span>
+                                                        <span style={{ fontSize: '0.7rem', color: isDark ? '#94a3b8' : '#64748b', flex: 1 }}>{s.label}</span>
                                                         <span style={{ fontSize: '0.75rem', fontWeight: 700, color: s.color }}>{s.value}</span>
                                                     </div>
                                                 ))}
@@ -1580,14 +1587,14 @@ const Overview = () => {
                             <div className="table-responsive" style={{ maxHeight: 300 }}>
                                 <table className="table table-sm table-bordered mb-0" style={{ fontSize: '0.66rem', lineHeight: 1.2 }}>
                                     <thead>
-                                        <tr style={{ background: '#f8fafc' }}>
-                                            <th style={{ position: 'sticky', left: 0, zIndex: 2, background: '#f8fafc', fontWeight: 700, whiteSpace: 'nowrap', padding: '2px 6px' }}>Material</th>
+                                        <tr style={{ background: isDark ? '#1e293b' : '#f8fafc' }}>
+                                            <th style={{ position: 'sticky', left: 0, zIndex: 2, background: isDark ? '#1e293b' : '#f8fafc', fontWeight: 700, whiteSpace: 'nowrap', padding: '2px 6px' }}>Material</th>
                                             {allPets.map(pet => (
                                                 <th key={pet} className="text-center" style={{ fontWeight: 700, padding: '2px 4px', whiteSpace: 'nowrap' }}>
                                                     <div>{pet}</div>
                                                 </th>
                                             ))}
-                                            <th className="text-center" style={{ position: 'sticky', right: 0, zIndex: 2, background: '#f8fafc', fontWeight: 700, padding: '2px 4px' }}>Total</th>
+                                            <th className="text-center" style={{ position: 'sticky', right: 0, zIndex: 2, background: isDark ? '#1e293b' : '#f8fafc', fontWeight: 700, padding: '2px 4px' }}>Total</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -1597,8 +1604,8 @@ const Overview = () => {
                                             const totalLosses = Object.values(info.pets || {}).reduce((s, v) => s + v.losses, 0);
                                             const totalYield = totalUsed > 0 ? ((totalUsed - totalLosses) / totalUsed * 100) : 0;
                                             return (
-                                                <tr key={type} style={{ background: rowIndex % 2 === 0 ? '#ffffff' : '#f8fafc66' }}>
-                                                    <td style={{ position: 'sticky', left: 0, zIndex: 1, background: rowIndex % 2 === 0 ? '#ffffff' : '#f8fafc', padding: '2px 6px', borderLeft: `3px solid ${color}`, whiteSpace: 'nowrap' }}>
+                                                <tr key={type} style={{ background: rowIndex % 2 === 0 ? (isDark ? '#1e293b' : '#ffffff') : (isDark ? '#0f172a' : '#f8fafc66') }}>
+                                                    <td style={{ position: 'sticky', left: 0, zIndex: 1, background: rowIndex % 2 === 0 ? (isDark ? '#1e293b' : '#ffffff') : (isDark ? '#1e293b' : '#f8fafc'), padding: '2px 6px', borderLeft: `3px solid ${color}`, whiteSpace: 'nowrap' }}>
                                                         <b style={{ color }}>{info.label}</b> <span style={{ color: '#94a3b8' }}>({info.unit})</span>
                                                     </td>
                                                     {allPets.map(pet => {
@@ -1615,14 +1622,14 @@ const Overview = () => {
                                                         return (
                                                             <td key={pet} className="text-center" style={{ padding: '2px 4px', whiteSpace: 'nowrap' }}>
                                                                 <span style={{ fontWeight: 800, color: yieldColor(pYield) }}>{pYield.toFixed(1)}%</span>
-                                                                <span style={{ color: '#64748b' }}> · {v.used.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                                                                <span style={{ color: isDark ? '#94a3b8' : '#64748b' }}> · {v.used.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                                                                 {v.losses > 0 && <span style={{ color: '#dc2626' }}> / -{v.losses.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>}
                                                             </td>
                                                         );
                                                     })}
-                                                    <td className="text-center" style={{ position: 'sticky', right: 0, zIndex: 1, padding: '2px 4px', background: '#f8fafc', whiteSpace: 'nowrap' }}>
+                                                    <td className="text-center" style={{ position: 'sticky', right: 0, zIndex: 1, padding: '2px 4px', background: isDark ? '#1e293b' : '#f8fafc', whiteSpace: 'nowrap' }}>
                                                         <span className="px-1 rounded-pill" style={{ fontWeight: 800, fontSize: '0.72rem', color: '#fff', background: yieldColor(totalYield) }}>{totalYield.toFixed(1)}%</span>
-                                                        <span style={{ color: '#64748b' }}> {totalUsed.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                                                        <span style={{ color: isDark ? '#94a3b8' : '#64748b' }}> {totalUsed.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                                                     </td>
                                                 </tr>
                                             );
@@ -1747,8 +1754,8 @@ const Overview = () => {
                                     <div className="d-flex flex-column gap-2">
                                         {downtimeCategories.map(cat => { const pct=((cat.value/total)*100).toFixed(1); return (
                                             <div key={cat.name}>
-                                                <div className="d-flex justify-content-between mb-1"><span style={{fontSize:'0.8rem',fontWeight:600,color:'#334155'}}>{cat.name}</span><span style={{fontSize:'0.8rem',fontWeight:700,color:cat.color}}>{cat.value} min <span style={{color:'#94a3b8',fontWeight:500}}>({pct}%)</span></span></div>
-                                                <div style={{height:14,background:'#f1f5f9',borderRadius:6,overflow:'hidden'}}><div style={{width:`${(cat.value/max)*100}%`,height:'100%',background:cat.color,borderRadius:6,transition:'width 0.6s ease'}} /></div>
+                                                <div className="d-flex justify-content-between mb-1"><span style={{fontSize:'0.8rem',fontWeight:600,color:isDark?'#f1f5f9':'#334155'}}>{cat.name}</span><span style={{fontSize:'0.8rem',fontWeight:700,color:cat.color}}>{cat.value} min <span style={{color:'#94a3b8',fontWeight:500}}>({pct}%)</span></span></div>
+                                                <div style={{height:14,background:isDark?'#334155':'#f1f5f9',borderRadius:6,overflow:'hidden'}}><div style={{width:`${(cat.value/max)*100}%`,height:'100%',background:cat.color,borderRadius:6,transition:'width 0.6s ease'}} /></div>
                                             </div>
                                         ); })}
                                     </div>
@@ -1765,8 +1772,8 @@ const Overview = () => {
                                         <div className="d-flex flex-column gap-2">
                                             {allSubs.map(sub => (
                                                 <div key={sub.name+sub.catName}>
-                                                    <div className="d-flex justify-content-between mb-1"><span style={{fontSize:'0.78rem',fontWeight:600,color:'#334155'}}>{sub.name}</span><span style={{fontSize:'0.78rem',fontWeight:700,color:sub.catColor}}>{sub.value} min <span style={{fontSize:'0.7rem',color:'#94a3b8',fontWeight:400}}>({sub.catName})</span></span></div>
-                                                    <div style={{height:10,background:'#f1f5f9',borderRadius:4,overflow:'hidden'}}><div style={{width:`${(sub.value/subMax)*100}%`,height:'100%',background:sub.catColor,opacity:0.7,borderRadius:4}} /></div>
+                                                    <div className="d-flex justify-content-between mb-1"><span style={{fontSize:'0.78rem',fontWeight:600,color:isDark?'#f1f5f9':'#334155'}}>{sub.name}</span><span style={{fontSize:'0.78rem',fontWeight:700,color:sub.catColor}}>{sub.value} min <span style={{fontSize:'0.7rem',color:'#94a3b8',fontWeight:400}}>({sub.catName})</span></span></div>
+                                                    <div style={{height:10,background:isDark?'#334155':'#f1f5f9',borderRadius:4,overflow:'hidden'}}><div style={{width:`${(sub.value/subMax)*100}%`,height:'100%',background:sub.catColor,opacity:0.7,borderRadius:4}} /></div>
                                                 </div>
                                             ))}
                                         </div>
@@ -1785,7 +1792,7 @@ const Overview = () => {
             {selectedLine && (
                 <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                     onClick={() => setSelectedLine(null)}>
-                    <div className="rounded-4 p-4" style={{ background: '#fff', width: 440, maxWidth: '92vw', boxShadow: '0 25px 50px rgba(0,0,0,0.25)' }}
+                    <div className="rounded-4 p-4" style={{ background: isDark ? '#1e293b' : '#fff', width: 440, maxWidth: '92vw', boxShadow: '0 25px 50px rgba(0,0,0,0.25)' }}
                         onClick={e => e.stopPropagation()}>
                         <div className="d-flex align-items-center justify-content-between mb-3">
                             <h5 className="mb-0 fw-bold">{selectedLine.name}</h5>
@@ -1802,7 +1809,7 @@ const Overview = () => {
                                 {selectedLine.production > 0 ? 'Running' : 'Stopped'}
                             </span>
                             {selectedLine.lastUpdated && (
-                                <span style={{ fontSize: '0.75rem', color: '#888' }}>Updated {selectedLine.lastUpdated}</span>
+                                <span style={{ fontSize: '0.75rem', color: isDark ? '#94a3b8' : '#888' }}>Updated {selectedLine.lastUpdated}</span>
                             )}
                         </div>
                         {/* Gauge row */}
@@ -1817,7 +1824,7 @@ const Overview = () => {
                                 return (
                                 <div key={m.label} className="text-center">
                                     <SpeedGauge value={m.value} color={c} size={100} />
-                                    <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#555' }}>{m.label}</div>
+                                    <div style={{ fontSize: '0.8rem', fontWeight: 600, color: isDark ? '#cbd5e1' : '#555' }}>{m.label}</div>
                                 </div>
                                 );
                             })}
@@ -1826,13 +1833,13 @@ const Overview = () => {
                         {[
                             { label: 'Time (Hours × 60)', value: `${selectedLine.stoppageCount * 60} min (${selectedLine.stoppageCount} hour${selectedLine.stoppageCount !== 1 ? 's' : ''} submitted)`, color: '#2e7d32' },
                             { label: 'Bottles Produced', value: formatN(Math.round(selectedLine.production)), color: '#1565c0' },
-                            { label: 'Planned Time', value: `${Math.round(selectedLine.perfRaw?.plannedTime || 0)} min`, color: '#555' },
-                            { label: 'Total Downtime', value: `${Math.round(selectedLine.perfRaw?.totalDowntime || 0)} min`, color: '#555' },
+                            { label: 'Planned Time', value: `${Math.round(selectedLine.perfRaw?.plannedTime || 0)} min`, color: isDark ? '#cbd5e1' : '#555' },
+                            { label: 'Total Downtime', value: `${Math.round(selectedLine.perfRaw?.totalDowntime || 0)} min`, color: isDark ? '#cbd5e1' : '#555' },
                             { label: 'Mechanical Downtime', value: `${Math.round(selectedLine.perfRaw?.mechDowntime || 0)} min`, color: '#d97706' },
-                            { label: 'Reports', value: selectedLine.reports, color: '#555' },
+                            { label: 'Reports', value: selectedLine.reports, color: isDark ? '#cbd5e1' : '#555' },
                         ].map(row => (
                             <div key={row.label} className="d-flex justify-content-between align-items-center py-2" style={{ borderBottom: '1px solid #f0f0f0' }}>
-                                <span style={{ fontSize: '0.85rem', color: '#666' }}>{row.label}</span>
+                                <span style={{ fontSize: '0.85rem', color: isDark ? '#cbd5e1' : '#666' }}>{row.label}</span>
                                 <span style={{ fontSize: '0.95rem', fontWeight: 700, color: row.color }}>{row.value}</span>
                             </div>
                         ))}
@@ -1844,7 +1851,7 @@ const Overview = () => {
             {showReportsModal && (
                 <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                     onClick={() => setShowReportsModal(false)}>
-                    <div className="rounded-4 p-4" style={{ background: '#fff', width: '92vw', maxWidth: 1400, maxHeight: '85vh', overflow: 'auto', boxShadow: '0 25px 50px rgba(0,0,0,0.25)' }}
+                    <div className="rounded-4 p-4" style={{ background: isDark ? '#1e293b' : '#fff', width: '92vw', maxWidth: 1400, maxHeight: '85vh', overflow: 'auto', boxShadow: '0 25px 50px rgba(0,0,0,0.25)' }}
                         onClick={e => e.stopPropagation()}>
                         <div className="d-flex align-items-center justify-content-between mb-3">
                             <h5 className="mb-0 fw-bold"><i className="ti ti-alert-triangle me-2 text-warning"></i>Stoppage Reports ({rawStoppages.length})</h5>
