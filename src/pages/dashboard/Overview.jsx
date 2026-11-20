@@ -19,22 +19,22 @@ const DualGauge = ({ co2Pct, syrupPct, label, size = 200 }) => {
     const sw = size*0.12;
     const id = label.replace(/\s/g,'');
     return (
-        <div className="d-flex flex-column align-items-center p-2 border rounded-3 shadow-sm" style={{background:'linear-gradient(135deg,#fff 0%,#f8f9fa 100%)'}}>
-            <h6 className="mb-1 text-center fw-semibold" style={{fontSize:size*0.1}}>{label}</h6>
+        <div className="d-flex flex-column align-items-center p-2 border rounded-3 shadow-sm" style={{background:'#0f172a'}}>
+            <h6 className="mb-1 text-center fw-semibold" style={{fontSize:size*0.1, color:'#fff'}}>{label}</h6>
             <svg width={size} height={size*0.75} viewBox={`0 0 ${size} ${size*0.75}`}>
                 <defs><filter id={`sh-${id}`}><feDropShadow dx="0" dy="1" stdDeviation="2" floodOpacity="0.2"/></filter></defs>
-                <path d={arc(startA,endA)} fill="none" stroke="#e5e7eb" strokeWidth={sw} strokeLinecap="round"/>
+                <path d={arc(startA,endA)} fill="none" stroke="#334155" strokeWidth={sw} strokeLinecap="round"/>
                 {/* CO₂ arc fill */}
-                {co2Pct>0&&<path d={arc(startA,co2A)} fill="none" stroke="#bae6fd" strokeWidth={sw*0.45} strokeLinecap="round"/>}
+                {co2Pct>0&&<path d={arc(startA,co2A)} fill="none" stroke="#38bdf8" strokeWidth={sw*0.45} strokeLinecap="round"/>}
                 {/* Syrup arc fill */}
-                {syrupPct>0&&<path d={arc(startA,syrupA)} fill="none" stroke="#ede9fe" strokeWidth={sw*0.45} strokeLinecap="round" opacity={0.7}/>}
-                {[0,25,50,75,100].map(t => { const a=startA-(range*t)/100, pos={x:cx+(r+size*0.1)*Math.cos(a),y:cy-(r+size*0.1)*Math.sin(a)+2}; return <text key={t} x={pos.x} y={pos.y} textAnchor="middle" fontSize={size*0.07} fontWeight="600" fill="#6b7280">{t}</text>; })}
+                {syrupPct>0&&<path d={arc(startA,syrupA)} fill="none" stroke="#a78bfa" strokeWidth={sw*0.45} strokeLinecap="round"/>}
+                {[0,25,50,75,100].map(t => { const a=startA-(range*t)/100, pos={x:cx+(r+size*0.1)*Math.cos(a),y:cy-(r+size*0.1)*Math.sin(a)+2}; return <text key={t} x={pos.x} y={pos.y} textAnchor="middle" fontSize={size*0.07} fontWeight="700" fill="#fff">{t}</text>; })}
                 <g filter={`url(#sh-${id})`}>
                     {/* CO₂ needle — blue */}
                     <line x1={cx} y1={cy} x2={cx+(r-size*0.04)*Math.cos(co2A)} y2={cy-(r-size*0.04)*Math.sin(co2A)} stroke="#0ea5e9" strokeWidth={size*0.018} strokeLinecap="round"/>
                     {/* Syrup needle — purple, slightly shorter */}
                     <line x1={cx} y1={cy} x2={cx+(r-size*0.1)*Math.cos(syrupA)} y2={cy-(r-size*0.1)*Math.sin(syrupA)} stroke="#8b5cf6" strokeWidth={size*0.018} strokeLinecap="round"/>
-                    <circle cx={cx} cy={cy} r={size*0.03} fill="#1f2937"/><circle cx={cx} cy={cy} r={size*0.015} fill="#fff"/>
+                    <circle cx={cx} cy={cy} r={size*0.03} fill="#fff"/><circle cx={cx} cy={cy} r={size*0.015} fill="#0f172a"/>
                 </g>
                 <text x={cx} y={cy+size*0.15} textAnchor="middle" fontSize={size*0.095} fontWeight="700" fill="#0ea5e9">{co2Pct.toFixed(0)}</text>
                 <text x={cx} y={cy+size*0.24} textAnchor="middle" fontSize={size*0.095} fontWeight="700" fill="#8b5cf6">{syrupPct.toFixed(0)}</text>
@@ -64,20 +64,20 @@ const SpeedGauge = ({ value, color, size = 80 }) => {
     const np = p(needleA, r - sw * 0.8);
     return (
         <svg width={size} height={size * 0.78} viewBox={`0 0 ${size} ${size * 0.78}`}>
-            <path d={arc(startA, endA)} fill="none" stroke="#e5e7eb" strokeWidth={sw} strokeLinecap="round" />
+            <path d={arc(startA, endA)} fill="none" stroke="#334155" strokeWidth={sw} strokeLinecap="round" />
             {pct > 0 && <path d={arc(startA, needleA)} fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" />}
             {[0, 25, 50, 75, 100].map(t => {
                 const a = startA - (range * t) / 100;
                 const inner = p(a, r + sw * 0.5), outer = p(a, r + sw * 1);
                 const lp = p(a, r + sw * 2);
                 return <g key={t}>
-                    <line x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} stroke="#9ca3af" strokeWidth={size * 0.012} strokeLinecap="round" />
-                    <text x={lp.x} y={lp.y + 2} textAnchor="middle" fontSize={size * 0.07} fill="#6b7280" fontWeight="500">{t}</text>
+                    <line x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} stroke="#94a3b8" strokeWidth={size * 0.012} strokeLinecap="round" />
+                    <text x={lp.x} y={lp.y + 2} textAnchor="middle" fontSize={size * 0.07} fill="#fff" fontWeight="700">{t}</text>
                 </g>;
             })}
-            <line x1={cx} y1={cy} x2={np.x} y2={np.y} stroke="#374151" strokeWidth={size * 0.015} strokeLinecap="round" />
-            <circle cx={cx} cy={cy} r={size * 0.025} fill="#374151" />
-            <text x={cx} y={cy + size * 0.14} textAnchor="middle" fontSize={size * 0.14} fontWeight="700" fill="#111827">{pct.toFixed(1)}%</text>
+            <line x1={cx} y1={cy} x2={np.x} y2={np.y} stroke="#fff" strokeWidth={size * 0.015} strokeLinecap="round" />
+            <circle cx={cx} cy={cy} r={size * 0.025} fill="#fff" />
+            <text x={cx} y={cy + size * 0.14} textAnchor="middle" fontSize={size * 0.14} fontWeight="700" fill="#fff">{pct.toFixed(1)}%</text>
         </svg>
     );
 };
@@ -92,15 +92,15 @@ const OeeGauge = ({ value, label, calculation, rawValues, yesterdayValue }) => {
     const arc = (s, e) => { const sp = p(s), ep = p(e); return `M ${sp.x} ${sp.y} A ${r} ${r} 0 ${Math.abs(s-e)>Math.PI?1:0} 1 ${ep.x} ${ep.y}`; };
     const zones = [{ end: 60, color: '#ef4444' }, { end: 85, color: '#f59e0b' }, { end: 100, color: '#22c55e' }];
     return (
-        <div className="d-flex flex-column align-items-center p-2 border rounded-3 shadow-sm" style={{ background: 'linear-gradient(135deg, #fff 0%, #f8f9fa 100%)' }}>
-            <h6 className="mb-1 text-center fw-semibold">{label}</h6>
+        <div className="d-flex flex-column align-items-center p-2 border rounded-3 shadow-sm" style={{ background: '#0f172a' }}>
+            <h6 className="mb-1 text-center" style={{ fontWeight: 800, color: '#fff', fontSize: '1rem' }}>{label}</h6>
             <div title={calculation || ''} style={{ cursor: 'help' }}>
                 <svg width={size} height={size * 0.75} viewBox={`0 0 ${size} ${size * 0.75}`}>
                     <defs><filter id={`sh-${label.replace(/\s/g,'')}`}><feDropShadow dx="0" dy="1" stdDeviation="2" floodOpacity="0.2"/></filter></defs>
-                    <path d={arc(startA, endA)} fill="none" stroke="#e5e7eb" strokeWidth="24" strokeLinecap="round" />
+                    <path d={arc(startA, endA)} fill="none" stroke="#334155" strokeWidth="24" strokeLinecap="round" />
                     {zones.map((z, i) => { const prev = i === 0 ? 0 : zones[i-1].end; return <path key={i} d={arc(startA-(range*prev)/100, startA-(range*z.end)/100)} fill="none" stroke={z.color} strokeWidth="22" strokeLinecap="round" />; })}
                     {[0,20,40,60,80,100].map(t => { const a = startA-(range*t)/100, inner = p(a), outer = { x: cx+(r+8)*Math.cos(a), y: cy-(r+8)*Math.sin(a) }; return <line key={t} x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} stroke="#9ca3af" strokeWidth={t%20===0?"2":"1"} strokeLinecap="round" />; })}
-                    {[0,25,50,75,100].map(t => { const a = startA-(range*t)/100, pos = { x: cx+(r+20)*Math.cos(a), y: cy-(r+20)*Math.sin(a)+4 }; return <text key={t} x={pos.x} y={pos.y} textAnchor="middle" fontSize="11" fontWeight="600" fill="#6b7280">{t}</text>; })}
+                    {[0,25,50,75,100].map(t => { const a = startA-(range*t)/100, pos = { x: cx+(r+20)*Math.cos(a), y: cy-(r+20)*Math.sin(a)+4 }; return <text key={t} x={pos.x} y={pos.y} textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{t}</text>; })}
                     <g filter={`url(#sh-${label.replace(/\s/g,'')})`}>
                         <line x1={cx} y1={cy} x2={cx+(r-8)*Math.cos(needleA)} y2={cy-(r-8)*Math.sin(needleA)} stroke="#1f2937" strokeWidth="3" strokeLinecap="round" />
                         <circle cx={cx} cy={cy} r="6" fill="#1f2937" /><circle cx={cx} cy={cy} r="3" fill="#fff" />
@@ -117,14 +117,16 @@ const OeeGauge = ({ value, label, calculation, rawValues, yesterdayValue }) => {
                             <text x={lbl.x} y={lbl.y + 3} textAnchor="middle" fontSize="8" fontWeight="700" fill="#6366f1">{yesterdayValue}%</text>
                         </g>;
                     })()}
-                    <text x={cx} y={cy+30} textAnchor="middle" fontSize="26" fontWeight="700" fill="#111827">{pct.toFixed(2)}%</text>
-                    <text x={cx} y={cy+48} textAnchor="middle" fontSize="13" fontWeight="600" fill="#6b7280">{label}</text>
+                    <text x={cx} y={cy+30} textAnchor="middle" fontSize="26" fontWeight="700" fill="#fff">{pct.toFixed(2)}%</text>
+                    <text x={cx} y={cy+48} textAnchor="middle" fontSize="13" fontWeight="800" fill="#94a3b8">{label}</text>
                 </svg>
             </div>
             {rawValues && (
                 <div className="mt-3 text-center" style={{ fontSize: '11px', lineHeight: '1.4' }}>
-                    {pct === 0 ? (<div className="badge bg-soft-warning text-warning px-2 py-1"><i className="ti ti-alert-circle me-1"></i>{rawValues.reason || 'No data'}</div>)
-                    : (<div className="text-muted font-monospace">{rawValues.display}</div>)}
+                    {pct === 0
+                        ? (<div className="badge px-2 py-1" style={{ background: '#fef08a', color: '#713f12', fontWeight: 700 }}><i className="ti ti-alert-circle me-1"></i>{rawValues.reason || 'No data'}</div>)
+                        : (<div className="font-monospace" style={{ color: '#94a3b8', fontWeight: 600 }}>{rawValues.display}</div>)
+                    }
                 </div>
             )}
             {yesterdayValue != null && (
@@ -955,8 +957,8 @@ const Overview = () => {
                 <div className="d-flex align-items-center gap-3">
                     <img src="/logo.jpeg" alt="Logo" style={{ height: 42, borderRadius: 8 }} />
                     <div>
-                        <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#1e293b' }}>Executive Summary Dashboard</div>
-                        <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                        <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#fff' }}>Executive Summary Dashboard</div>
+                        <div style={{ fontSize: '0.8rem', color: '#fff' }}>
                             {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
                         </div>
                     </div>
@@ -1016,14 +1018,14 @@ const Overview = () => {
                                 const eTLow = mc?.efficiency?.today?.pet_min;
                                 return <>
                                 <div>
-                                    <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.7)', fontWeight: 600 }}>Efficiency by PET Line <span style={{ color: 'rgba(255,255,255,0.5)' }}>— Yesterday</span></div>
+                                    <div style={{ fontSize: '0.8rem', color: '#fff', fontWeight: 700 }}>Efficiency by PET Line <span style={{ color: '#22c55e', fontWeight: 600 }}>— Yesterday</span></div>
                                     {eYHigh?.value ? (
                                         <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#4ade80', lineHeight: 1.1 }}>▲ {parseFloat(eYHigh.value).toFixed(1)}% <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>{eYHigh.pet_name}</span></div>
                                     ) : <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#fff', lineHeight: 1.1 }}>0.0%</div>}
                                     {eYLow?.value && eYLow.pet_name !== eYHigh?.pet_name ? (
                                         <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#f87171', lineHeight: 1.1 }}>▼ {parseFloat(eYLow.value).toFixed(1)}% <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>{eYLow.pet_name}</span></div>
                                     ) : null}
-                                    <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.7)', fontWeight: 600, marginTop: 6 }}>Efficiency by PET Line <span style={{ color: 'rgba(255,255,255,0.5)' }}>— Today</span></div>
+                                    <div style={{ fontSize: '0.8rem', color: '#fff', fontWeight: 700, marginTop: 6 }}>Efficiency by PET Line <span style={{ color: '#22c55e', fontWeight: 600 }}>— Today</span></div>
                                     {eTHigh?.value ? (
                                         <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#4ade80', lineHeight: 1.1 }}>▲ {parseFloat(eTHigh.value).toFixed(1)}% <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>{eTHigh.pet_name}</span></div>
                                     ) : <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#fff', lineHeight: 1.1 }}>0.0%</div>}
@@ -1032,7 +1034,7 @@ const Overview = () => {
                                     ) : null}
                                 </div>
                                 <div className="text-end">
-                                    <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.78)', marginTop: 4 }}>Running PET Lines</div>
+                                    <div style={{ fontSize: '0.75rem', color: '#fff', fontWeight: 600, marginTop: 4 }}>Running PET Lines</div>
                                     <div style={{ fontSize: '1.3rem', fontWeight: 700, color: '#fff' }}>{runningLinesCount}/{hourlyOeeByLine.length}</div>
                                 </div>
                                 </>;
@@ -1113,19 +1115,19 @@ const Overview = () => {
                     const borderColor = eff >= 85 ? '#4caf50' : eff >= 60 ? '#ff9800' : eff > 0 ? '#f44336' : '#e0e0e0';
                     return (
                         <div key={line.name} className="col-6 col-md-4 col-xl-2">
-                            <div className="rounded-3 p-1 h-100 text-center" style={{ background: `${borderColor}06`, borderLeft: `5px solid ${borderColor}`, boxShadow: '0 2px 4px rgba(0,0,0,0.04)', cursor: 'pointer', transition: 'transform 0.15s, box-shadow 0.15s' }}
+                            <div className="rounded-3 p-1 h-100 text-center" style={{ background: '#0f172a', borderLeft: `5px solid ${borderColor}`, boxShadow: '0 2px 4px rgba(0,0,0,0.04)', cursor: 'pointer', transition: 'transform 0.15s, box-shadow 0.15s' }}
                                 onClick={() => setSelectedLine(line)}
                                 onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.1)'; }}
                                 onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.04)'; }}>
                                 <SpeedGauge value={eff} color={borderColor} size={140} />
-                                <div style={{ fontWeight: 800, fontSize: '0.85rem' }}>{line.name}</div>
-                                <span className="px-2 py-0 rounded-pill d-inline-block mb-1" style={{ fontSize: '0.6rem', fontWeight: 600, background: isRunning ? '#e8f5e9' : '#ffebee', color: isRunning ? '#2e7d32' : '#c62828' }}>
+                                <div style={{ fontWeight: 800, fontSize: '0.85rem', background: '#22c55e', color: '#000', borderRadius: 6, padding: '2px 8px', marginBottom: 4, letterSpacing: '0.02em' }}>{line.name}</div>
+                                <span className="px-2 py-0 rounded-pill d-inline-block mb-1" style={{ fontSize: '0.65rem', fontWeight: 700, background: isRunning ? '#22c55e' : '#dc2626', color: isRunning ? '#000' : '#fff' }}>
                                     {isRunning ? 'Running' : 'Stopped'}
                                 </span>
-                                <div style={{ fontSize: '0.7rem', color: '#555', fontWeight: 600 }}><i className="ti ti-bottle me-1"></i>{formatN(Math.round(line.production))}</div>
-                                <div style={{ fontSize: '0.7rem', color: '#dc2626', fontWeight: 600 }}><i className="ti ti-clock-pause me-1"></i>{formatN(Math.round(line.downtime))}m</div>
-                                <div style={{ fontSize: '0.7rem', color: '#e65100', fontWeight: 600 }}><i className="ti ti-alert-triangle me-1"></i>{line.stoppageCount} Hour{line.stoppageCount !== 1 ? 's' : ''} submitted</div>
-                                <div style={{ fontSize: '0.6rem', color: '#94a3b8', marginTop: 2 }}>tap for details</div>
+                                <div style={{ fontSize: '0.72rem', color: '#fff', fontWeight: 700 }}><i className="ti ti-bottle me-1"></i>{formatN(Math.round(line.production))}</div>
+                                <div style={{ fontSize: '0.7rem', color: '#fff', fontWeight: 700 }}><i className="ti ti-clock-pause me-1"></i>{formatN(Math.round(line.downtime))}m</div>
+                                <div style={{ fontSize: '0.7rem', color: '#fff', fontWeight: 700 }}><i className="ti ti-alert-triangle me-1"></i>{line.stoppageCount} Hour{line.stoppageCount !== 1 ? 's' : ''} submitted</div>
+                                <div style={{ fontSize: '0.65rem', color: '#fff', fontWeight: 600, marginTop: 2 }}>tap for details</div>
                             </div>
                         </div>
                     );
@@ -1137,12 +1139,12 @@ const Overview = () => {
             {/* ── OEE Gauges ─────────────────────── */}
             <div className="card mb-2">
                 <div className="card-header d-flex align-items-center justify-content-between flex-wrap gap-1 py-1">
-                    <h6 className="mb-0">
+                    <h6 className="mb-0" style={{ color: '#0f172a', fontWeight: 700 }}>
                         Overall Equipment Effectiveness (Efficiency)
-                        <span className="badge bg-soft-info text-info ms-2 fs-11">
+                        <span className="badge ms-2 fs-11" style={{ background: '#22c55e', color: '#000', fontWeight: 700 }}>
                             <i className="ti ti-calendar me-1"></i>Yesterday
                         </span>
-                        <span className="badge bg-soft-primary text-primary ms-2 fs-11">
+                        <span className="badge ms-2 fs-11" style={{ background: '#1d4ed8', color: '#fff', fontWeight: 700 }}>
                             <i className="ti ti-file-text me-1"></i>{rawStoppages.length} stoppage{rawStoppages.length !== 1 ? 's' : ''} today
                         </span>
                     </h6>
