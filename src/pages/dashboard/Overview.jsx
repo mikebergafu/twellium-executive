@@ -716,7 +716,7 @@ const Overview = () => {
             l.quality = quality;
             l.performance = performance;
             l.production = p.total_bottles || 0;
-            l.downtime = p.total_downtime || 0;
+            l.downtime = p.total_downtime_minutes || 0;
             l.plannedDowntime = p.planned_downtime || 0;
             l.mechDowntime = p.mechanical_downtime || 0;
             l.stoppageCount = p.total_stoppage_reports_submitted || 0;
